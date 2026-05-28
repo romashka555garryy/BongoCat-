@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Bongo Cat: Deluxe Edition</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="app">
+    <div id="backgroundLayer" class="background-layer"></div>
+    <div class="background-overlay"></div>
+    <div id="backgroundFade" class="background-fade"></div>
+    <div id="fxLayer" class="fx-layer"></div>
+    <div id="toastLayer" class="toast-layer"></div>
+
+    <section id="loadingScene" class="loading-scene hidden" aria-hidden="true">
+      <div class="loading-card">
+        <div class="loading-cat">🐾</div>
+        <p class="eyebrow">Загрузка</p>
+        <h2>Bongo Cat: Deluxe Edition</h2>
+        <div class="loading-bar"><span id="loadingBarFill"></span></div>
+        <div id="loadingStatus" class="loading-status">Подготовка сцены...</div>
+      </div>
+    </section>
+
+    <section id="introScene" class="intro-scene">
+      <div class="book-stage">
+        <div class="book-shell">
+          <div class="book-cover book-cover-left"></div>
+          <div class="book-cover book-cover-right"></div>
+          <div class="book-light"></div>
+          <div class="book-pages">
+            <div class="book-page">
+              <p class="eyebrow">История Пушка</p>
+              <h1>Bongo Cat: Deluxe Edition</h1>
+              <p id="introPageText" class="book-text"></p>
+            </div>
+            <div class="book-controls">
+              <button id="introPrevButton" class="btn btn-ghost">Назад</button>
+              <button id="introNextButton" class="btn btn-primary">Дальше</button>
+              <button id="introPlayButton" class="btn btn-primary btn-big hidden" disabled>Играть</button>
+            </div>
+          </div>
+        </div>
+        <div class="intro-toolbar">
+          <button id="introSettingsButton" class="btn btn-small">Настройки</button>
+          <button id="introAuthorButton" class="btn btn-small">Made with ChatGPT</button>
+        </div>
+      </div>
+    </section>
+
+    <main id="gameScene" class="game-scene hidden">
+      <header class="hud">
+        <div class="hud-chip"><span>Монеты</span><strong id="hudCoins">0</strong></div>
+        <div class="hud-chip"><span>Очки</span><strong id="hudScore">0</strong></div>
+        <div class="hud-center">
+          <div class="hud-world-line">
+            <strong id="hudWorldName">Мир 1</strong>
+            <span id="hudBoost">x1</span>
+          </div>
+          <div class="hud-progress">
+            <div id="hudProgressFill" class="hud-progress-fill"></div>
+          </div>
+          <div class="hud-world-line small">
+            <span id="hudWorldProgress">0 / 1000</span>
+            <span id="hudBackgroundName">Чёрный стиль</span>
+          </div>
+        </div>
+        <div class="hud-chip"><span>Рекорд</span><strong id="hudBest">0</strong></div>
+      </header>
+
+      <section class="stage">
+        <div id="worldArt" class="world-art"></div>
+        <div class="stage-vignette"></div>
+
+        <div id="catStage" class="cat-stage">
+          <div id="catSpeech" class="cat-speech">Мяу.</div>
+          <img id="catImage" class="cat-image" alt="cat" />
+          <div id="catFallback" class="cat-fallback">🐱</div>
+        </div>
+
+        <div class="hotbar">
+          <div class="hotbar-left">
+            <div class="hotbar-tube">
+              <div class="hotbar-tube-head">
+                <span>Путь</span>
+                <strong id="hotbarWorldStatus">0%</strong>
+              </div>
+              <div class="hotbar-tube-track"><span id="hotbarFill"></span></div>
+            </div>
+            <div class="combo-panel">
+              <div class="combo-panel-head">
+                <span>Combo</span>
+                <strong id="hudComboValue">0</strong>
+              </div>
+              <div class="combo-track"><span id="hudComboFill"></span></div>
+            </div>
+            <span class="combo-pill subtle" id="hudBoostBar">x1</span>
+          </div>
+          <div class="hotbar-actions">
+            <button id="gameSettingsButton" class="btn btn-circle" title="Настройки">⚙</button>
+            <button id="gameMenuButton" class="btn btn-circle" title="Главное меню">↩</button>
+            <button id="gameWorldsButton" class="btn btn-circle" title="Миры">🌍</button>
+            <button id="gameShopButton" class="btn btn-circle" title="Магазин">🛒</button>
+            <button id="gameMiniButton" class="btn btn-circle" title="Мини-игры">🎮</button>
+          </div>
+          <div class="stage-hint" id="stageHint">Кликайте по коту. Зажатый пробел не спамит.</div>
+        </div>
+        <div class="music-dock">
+          <button id="musicDockButton" class="music-dock-button">🎵 Музыка</button>
+        </div>
+      </section>
+    </main>
+
+    <section id="shopModal" class="modal hidden" aria-hidden="true">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card modal-wide">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">Магазин</p>
+            <h3>Коты</h3>
+          </div>
+          <button data-close="shopModal" class="icon-button">✕</button>
+        </div>
+        <div id="shopCats" class="shop-grid"></div>
+        <div class="shop-section">
+          <div class="section-head">
+            <p class="eyebrow">Улучшения</p>
+            <h4>Временные бусты</h4>
+          </div>
+          <div id="shopBoosts" class="boost-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="worldsModal" class="modal hidden" aria-hidden="true">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card modal-wide">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">Миры</p>
+            <h3>Открываются по очкам</h3>
+          </div>
+          <button data-close="worldsModal" class="icon-button">✕</button>
+        </div>
+        <div id="worldsGrid" class="worlds-grid"></div>
+      </div>
+    </section>
+
+    <section id="worldDetailModal" class="modal hidden" aria-hidden="true">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card modal-wide world-detail-card">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">Мир</p>
+            <h3 id="worldDetailTitle">Карточка мира</h3>
+          </div>
+          <button data-close="worldDetailModal" class="icon-button">✕</button>
+        </div>
+        <div class="world-detail-grid">
+          <div class="world-detail-art-wrap">
+            <img id="worldDetailImage" alt="world" class="world-detail-image" />
+          </div>
+          <div class="world-detail-copy">
+            <div id="worldDetailStatus" class="world-detail-status"></div>
+            <p id="worldDetailDesc" class="world-detail-desc"></p>
+            <div class="world-detail-goal">
+              <span>Нужно кликов</span>
+              <strong id="worldDetailGoal">0</strong>
+            </div>
+            <div class="modal-actions world-detail-actions">
+              <button id="worldDetailAction" class="btn btn-primary">Открыть</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="settingsModal" class="modal hidden" aria-hidden="true">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card modal-medium">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">Настройки</p>
+            <h3>Плавно и без лишнего</h3>
+          </div>
+          <button data-close="settingsModal" class="icon-button">✕</button>
+        </div>
+        <div class="settings-list">
+          <label class="setting-row"><span>Громкость</span><input id="settingVolume" type="range" min="0" max="1" step="0.01" /></label>
+          <label class="setting-row"><span>Музыка</span><input id="settingMusic" type="range" min="0" max="1" step="0.01" /></label>
+          <label class="setting-row"><span>Fullscreen</span><input id="settingFullscreen" type="checkbox" /></label>
+          <label class="setting-row"><span>FPS limit</span>
+            <select id="settingFps">
+              <option value="30">30</option>
+              <option value="60">60</option>
+              <option value="120">120</option>
+            </select>
+          </label>
+          <label class="setting-row"><span>Качество эффектов</span>
+            <select id="settingEffects">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </label>
+          <label class="setting-row"><span>Язык</span>
+            <select id="settingLanguage">
+              <option value="ru">Русский</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+          <label class="setting-row"><span>Упростить анимации</span><input id="settingMotion" type="checkbox" /></label>
+        </div>
+        <div class="modal-actions">
+          <button id="resetButton" class="btn btn-danger">Сбросить прогресс</button>
+          <button id="settingsPromoButton" class="btn">Промокод</button>
+          <button id="settingsCloseButton" class="btn btn-primary">Закрыть</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="miniModal" class="modal hidden" aria-hidden="true">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card modal-wide">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">Мини-игры</p>
+            <h3>Короткие и живые</h3>
+          </div>
+          <button data-close="miniModal" class="icon-button">✕</button>
+        </div>
+        <div id="miniHub" class="mini-hub">
+          <button class="mini-card" data-mini-start="fish">
+            <h4>Поймай рыбу</h4>
+            <p>Плавные траектории, пузырьки и живая вода.</p>
+          </button>
+          <button class="mini-card" data-mini-start="tictactoe">
+            <h4>Крестики-нолики</h4>
+            <p>Сыграй против бота и забери награду.</p>
+          </button>
+        </div>
+        <div id="miniViewport" class="mini-viewport hidden"></div>
+        <div class="modal-actions">
+          <button id="miniCloseButton" class="btn">Закрыть</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="musicModal" class="modal hidden" aria-hidden="true">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card modal-wide music-card">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">Музыка</p>
+            <h3>Своя дорожка</h3>
+          </div>
+          <button data-close="musicModal" class="icon-button">✕</button>
+        </div>
+        <div class="music-hero">
+          <div class="music-visualizer" id="musicVisualizer" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <div class="music-hero-copy">
+            <strong>Плеер и библиотека</strong>
+            <p>Загружай mp3, сохраняй треки в библиотеке и включай их без повторной загрузки.</p>
+          </div>
+        </div>
+        <div class="settings-list music-list">
+          <label class="setting-row">
+            <span>MP3 файл</span>
+            <input id="musicFileInput" type="file" accept="audio/mpeg,audio/mp3,audio/*" />
+          </label>
+          <label class="setting-row"><span>Громкость</span><input id="musicPanelVolume" type="range" min="0" max="1" step="0.01" /></label>
+          <label class="setting-row"><span>Скорость</span><input id="musicPanelSpeed" type="range" min="0.5" max="1.5" step="0.01" /></label>
+          <div class="setting-row music-status-row"><span>Трек</span><strong id="musicStatus">Нет трека</strong></div>
+        </div>
+        <div class="music-library">
+          <div class="section-head">
+            <p class="eyebrow">Библиотека</p>
+            <h4>Сохранённые треки</h4>
+          </div>
+          <div id="musicLibraryList" class="music-library-list"></div>
+        </div>
+        <div class="modal-actions">
+          <button id="musicToggleButton" class="btn btn-primary">Play / Pause</button>
+          <button id="musicResetButton" class="btn">Вернуть стандартную</button>
+          <button id="musicCloseButton" class="btn">Закрыть</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="finalModal" class="modal hidden" aria-hidden="true">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card modal-medium final-card">
+        <p class="eyebrow">Финал</p>
+        <h3 id="finalTitle">Неужели это конец?</h3>
+        <div class="final-book">
+          <div class="final-book-cat">
+            <img id="finalCatImage" class="final-cat-image" alt="cat" />
+            <div id="finalCatFallback" class="final-cat-fallback">🐱</div>
+          </div>
+          <div id="finalText" class="final-text"></div>
+        </div>
+        <div class="modal-actions">
+          <button id="finalPrevButton" class="btn">Назад</button>
+          <button id="finalNextButton" class="btn btn-primary">Следующее</button>
+          <button id="finalCloseButton" class="btn btn-danger">Вернуться в начало</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+
+    <section id="promoModal" class="modal hidden" aria-hidden="true">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card modal-wide admin-card">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">Промокод</p>
+            <h3>Скрытая панель</h3>
+          </div>
+          <button data-close="promoModal" class="icon-button">✕</button>
+        </div>
+        <div class="settings-list admin-list">
+          <label class="setting-row admin-row"><span>Код</span><input id="promoCommand" type="password" placeholder="Введите промокод" autocomplete="off" /></label>
+          <div class="setting-row admin-row"><span>Статус</span><strong id="promoStatus">Закрыто</strong></div>
+        </div>
+        <div class="modal-actions admin-actions">
+          <button id="promoActivateButton" class="btn btn-primary">Активировать</button>
+          <button id="promoDeactivateButton" class="btn">Деактивировать</button>
+          <button id="promoCloseButton" class="btn btn-danger">Закрыть</button>
+        </div>
+      </div>
+    </section>
+
+  <script src="data/settingsData.js"></script>
+  <script src="data/catsData.js"></script>
+  <script src="data/worldsData.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

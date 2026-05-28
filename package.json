@@ -1,0 +1,42 @@
+{
+  "name": "bongo-cat-deluxe",
+  "version": "7.1.0",
+  "description": "Bongo Cat: Deluxe Edition",
+  "main": "main.js",
+  "author": "OpenAI",
+  "scripts": {
+    "start": "electron .",
+    "serve": "python -m http.server 8000",
+    "dist": "electron-builder --win nsis",
+    "portable": "electron-builder --win portable",
+    "make": "npm run dist"
+  },
+  "devDependencies": {
+    "electron": "^30.5.1",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.openai.bongocatdeluxe",
+    "productName": "BongoCatDeluxe",
+    "files": [
+      "**/*"
+    ],
+    "directories": {
+      "buildResources": "assets",
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "executableName": "BongoCatDeluxe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "artifactName": "BongoCatDeluxe-Setup-${version}.${ext}"
+  }
+}
